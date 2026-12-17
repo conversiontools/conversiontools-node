@@ -544,6 +544,18 @@ interface TaskStatusResponse {
     status: TaskStatus;
     file_id: string | null;
     conversionProgress: number;
+    /** The converter's report on the task; absent when it has nothing to say */
+    conversionResult?: ConversionResult | null;
+}
+/**
+ * The converter's report on a task
+ */
+interface ConversionResult {
+    /**
+     * Why a task failed, in words for the user, e.g. a plan limit with a link
+     * to the plans. `error` holds only the code.
+     */
+    message?: string | null;
 }
 /**
  * Task creation request
@@ -652,6 +664,12 @@ interface RequestOptions {
     headers?: Record<string, string>;
     raw?: boolean;
     signal?: AbortSignal;
+    /**
+     * The body may carry `error` and still be a valid answer: the status of a
+     * failed task is `200 {status: 'ERROR', error: '<code>', ...}`. Without it,
+     * any body with `error` rejects the request.
+     */
+    allowErrorBody?: boolean;
 }
 declare class HttpClient {
     private readonly config;
@@ -798,6 +816,8 @@ interface TaskOptions {
     fileId?: string | null;
     /** Error message (if failed) */
     error?: string | null;
+    /** Why the task failed, in words for the user (if the converter said) */
+    message?: string | null;
     /** Conversion progress (0-100) */
     conversionProgress?: number;
     /** Warnings the API returned when the task was created */
@@ -821,6 +841,7 @@ declare class Task {
     private _status;
     private _fileId;
     private _error;
+    private _message;
     private _conversionProgress;
     private readonly tasksAPI;
     private readonly filesAPI;
@@ -838,6 +859,12 @@ declare class Task {
      * Get error message
      */
     get error(): string | null;
+    /**
+     * Why the task failed, in words for the user, e.g. a plan limit with a link
+     * to the plans. `error` holds only the code. Null when the converter gave
+     * no explanation.
+     */
+    get message(): string | null;
     /**
      * Get conversion progress (0-100)
      */
@@ -895,6 +922,7 @@ declare class Task {
         status: TaskStatus;
         fileId: string | null;
         error: string | null;
+        message: string | null;
         conversionProgress: number;
     };
 }
@@ -1021,4 +1049,4 @@ declare class NetworkError extends ConversionToolsError {
     constructor(message: string, originalError?: Error | undefined);
 }
 
-export { type AudioChannels, AuthenticationError, type BackgroundColor, type BaseConversionOptions, type BitDepth, type Bitrate, type ColorMode, type ColorMode3, ConversionError, type ConversionInput, type ConversionOptionsMap, type ConversionProgressEvent, ConversionToolsClient, type ConversionToolsConfig, ConversionToolsError, type ConversionType, type ConvertOptions, type CsvToExcelOptions, type CsvToXmlOptions, type Delimiter, type EbookConversionOptions, type ExcelFormat, type ExcelToCsvOptions, type ExcelToHtmlOptions, type ExcelToOdsOptions, type ExcelToPdfOptions, type ExcelToXmlOptions, type ExcelXmlToExcelXlsxOptions, type FileInfo, FileNotFoundError, type FileUploadOptions, type FileUploadResponse, type FormatJsonOptions, type HeicToJpgOptions, type HtmlTableToCsvOptions, type ImageConversionOptions, type ImageResolution, type ImageToPdfOptions, type InputEncoding, type JsonObjectsToExcelOptions, type JsonToCsvOptions, type JsonToExcelOptions, type JsonToXmlOptions, type JsonToYamlOptions, type MarkdownConversionOptions, NetworkError, type OcrOptions, type OdsToCsvOptions, type OdsToExcelOptions, type OdsToPdfOptions, type OfficeConversionOptions, type Orientation, type PageSize, type PdfToCsvOptions, type PdfToExcelOptions, type PdfToJpgOptions, type PdfToPngOptions, type PdfToSvgOptions, type PdfToTextOptions, type PrefixAttr, type PrefixText, type ProgressEvent, RateLimitError, type RateLimits, type RemoveExifOptions, type SamplingRate, type Space, type SrtToCsvOptions, type SrtToExcelOptions, Task, type TaskCreateRequest, type TaskCreateResponse, TaskNotFoundError, type TaskStatus, type TaskStatusResponse, type TaskWarning, TimeoutError, type ToMp3Options, type ToWavOptions, type ToWebpOptions, type UserInfo, type ValidateJsonOptions, ValidationError, type WaitOptions, type WavToFlacOptions, type WebpToImageOptions, type WebsiteToImageOptions, type WebsiteToPdfOptions, type XmlEncoding, type XmlToCsvOptions, type XmlToExcelOptions, type XmlToJsonOptions, type YamlToJsonOptions };
+export { type AudioChannels, AuthenticationError, type BackgroundColor, type BaseConversionOptions, type BitDepth, type Bitrate, type ColorMode, type ColorMode3, ConversionError, type ConversionInput, type ConversionOptionsMap, type ConversionProgressEvent, type ConversionResult, ConversionToolsClient, type ConversionToolsConfig, ConversionToolsError, type ConversionType, type ConvertOptions, type CsvToExcelOptions, type CsvToXmlOptions, type Delimiter, type EbookConversionOptions, type ExcelFormat, type ExcelToCsvOptions, type ExcelToHtmlOptions, type ExcelToOdsOptions, type ExcelToPdfOptions, type ExcelToXmlOptions, type ExcelXmlToExcelXlsxOptions, type FileInfo, FileNotFoundError, type FileUploadOptions, type FileUploadResponse, type FormatJsonOptions, type HeicToJpgOptions, type HtmlTableToCsvOptions, type ImageConversionOptions, type ImageResolution, type ImageToPdfOptions, type InputEncoding, type JsonObjectsToExcelOptions, type JsonToCsvOptions, type JsonToExcelOptions, type JsonToXmlOptions, type JsonToYamlOptions, type MarkdownConversionOptions, NetworkError, type OcrOptions, type OdsToCsvOptions, type OdsToExcelOptions, type OdsToPdfOptions, type OfficeConversionOptions, type Orientation, type PageSize, type PdfToCsvOptions, type PdfToExcelOptions, type PdfToJpgOptions, type PdfToPngOptions, type PdfToSvgOptions, type PdfToTextOptions, type PrefixAttr, type PrefixText, type ProgressEvent, RateLimitError, type RateLimits, type RemoveExifOptions, type SamplingRate, type Space, type SrtToCsvOptions, type SrtToExcelOptions, Task, type TaskCreateRequest, type TaskCreateResponse, TaskNotFoundError, type TaskStatus, type TaskStatusResponse, type TaskWarning, TimeoutError, type ToMp3Options, type ToWavOptions, type ToWebpOptions, type UserInfo, type ValidateJsonOptions, ValidationError, type WaitOptions, type WavToFlacOptions, type WebpToImageOptions, type WebsiteToImageOptions, type WebsiteToPdfOptions, type XmlEncoding, type XmlToCsvOptions, type XmlToExcelOptions, type XmlToJsonOptions, type YamlToJsonOptions };

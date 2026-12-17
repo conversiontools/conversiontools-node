@@ -65,8 +65,10 @@ export class TasksAPI {
   async getStatus(taskId: string): Promise<TaskStatusResponse> {
     validateTaskId(taskId);
 
+    // A failed task answers with `error` set: that is its status, not a failed request.
     const response = await this.http.get<TaskStatusResponse>(
-      `/tasks/${encodeURIComponent(taskId)}`
+      `/tasks/${encodeURIComponent(taskId)}`,
+      { allowErrorBody: true }
     );
 
     return response;

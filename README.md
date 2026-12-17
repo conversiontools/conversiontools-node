@@ -335,7 +335,8 @@ const tasks = await client.tasks.list({ status: 'SUCCESS' });
 task.id // Task ID
 task.status // 'PENDING' | 'RUNNING' | 'SUCCESS' | 'ERROR'
 task.fileId // Result file ID
-task.error // Error message (if failed)
+task.error // Error code (if failed), e.g. 'CONVERSION_NOT_ALLOWED'
+task.message // Why it failed, in words for the user (if the converter said)
 task.conversionProgress // Progress (0-100)
 
 // Task methods

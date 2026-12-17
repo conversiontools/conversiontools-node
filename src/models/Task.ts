@@ -30,6 +30,9 @@ export interface TaskOptions {
   /** Error message (if failed) */
   error?: string | null;
 
+  /** Why the task failed, in words for the user (if the converter said) */
+  message?: string | null;
+
   /** Conversion progress (0-100) */
   conversionProgress?: number;
 
@@ -57,6 +60,7 @@ export class Task {
   private _status: TaskStatus;
   private _fileId: string | null;
   private _error: string | null;
+  private _message: string | null;
   private _conversionProgress: number;
 
   private readonly tasksAPI: TasksAPI;
@@ -78,6 +82,7 @@ export class Task {
     this._status = options.status || 'PENDING';
     this._fileId = options.fileId || null;
     this._error = options.error || null;
+    this._message = options.message || null;
     this._conversionProgress = options.conversionProgress || 0;
     this.tasksAPI = tasksAPI;
     this.filesAPI = filesAPI;
@@ -107,6 +112,15 @@ export class Task {
    */
   get error(): string | null {
     return this._error;
+  }
+
+  /**
+   * Why the task failed, in words for the user, e.g. a plan limit with a link
+   * to the plans. `error` holds only the code. Null when the converter gave
+   * no explanation.
+   */
+  get message(): string | null {
+    return this._message;
   }
 
   /**
@@ -184,10 +198,11 @@ export class Task {
     // Update internal state
     this.updateFromResponse(finalStatus);
 
-    // Throw error if task failed
+    // Throw error if task failed: the converter's explanation when it gave
+    // one, else the code (which stays on `taskError` either way)
     if (this._status === 'ERROR') {
       throw new ConversionError(
-        this._error || 'Conversion failed',
+        this._message || this._error || 'Conversion failed',
         this.id,
         this._error || undefined
       );
@@ -246,6 +261,7 @@ export class Task {
     this._status = response.status;
     this._fileId = response.file_id;
     this._error = response.error;
+    this._message = response.conversionResult?.message || null;
     this._conversionProgress = response.conversionProgress;
   }
 
@@ -258,6 +274,7 @@ export class Task {
     status: TaskStatus;
     fileId: string | null;
     error: string | null;
+    message: string | null;
     conversionProgress: number;
     } {
     return {
@@ -266,6 +283,7 @@ export class Task {
       status: this._status,
       fileId: this._fileId,
       error: this._error,
+      message: this._message,
       conversionProgress: this._conversionProgress,
     };
   }

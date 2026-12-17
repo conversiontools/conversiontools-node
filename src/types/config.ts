@@ -150,6 +150,19 @@ export interface TaskStatusResponse {
   status: TaskStatus;
   file_id: string | null;
   conversionProgress: number;
+  /** The converter's report on the task; absent when it has nothing to say */
+  conversionResult?: ConversionResult | null;
+}
+
+/**
+ * The converter's report on a task
+ */
+export interface ConversionResult {
+  /**
+   * Why a task failed, in words for the user, e.g. a plan limit with a link
+   * to the plans. `error` holds only the code.
+   */
+  message?: string | null;
 }
 
 /**

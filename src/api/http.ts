@@ -38,6 +38,12 @@ export interface RequestOptions {
   headers?: Record<string, string>;
   raw?: boolean; // Return raw response without JSON parsing
   signal?: AbortSignal;
+  /**
+   * The body may carry `error` and still be a valid answer: the status of a
+   * failed task is `200 {status: 'ERROR', error: '<code>', ...}`. Without it,
+   * any body with `error` rejects the request.
+   */
+  allowErrorBody?: boolean;
 }
 
 export class HttpClient {
@@ -70,7 +76,7 @@ export class HttpClient {
    * Make an HTTP request with retry logic
    */
   async request<T = any>(options: RequestOptions): Promise<T> {
-    const { method, path, body, headers, raw, signal } = options;
+    const { method, path, body, headers, raw, signal, allowErrorBody } = options;
 
     // Create abort controller for timeout
     const controller = new AbortController();
@@ -145,7 +151,7 @@ export class HttpClient {
           const data = await response.json();
 
           // Check for error in response body
-          if ((data as any).error) {
+          if (!allowErrorBody && (data as any).error) {
             throw new ConversionToolsError(
               (data as any).error,
               'API_ERROR',

@@ -10,6 +10,29 @@ Release announcements with extended notes also live at
 
 ## [Unreleased]
 
+## [2.4.0] - 2026-12-17
+
+### Fixed
+- A failed task's explanation was lost. The API answers the status of a
+  failed task with `200 {status: 'ERROR', error: '<code>', conversionResult:
+  {message}}`, and the HTTP layer rejected every body with `error` as a failed
+  request. So `task.wait()` rejected with a generic `ConversionToolsError`
+  (code `API_ERROR`, message = the bare code, no task ID), `getTask()` threw
+  instead of returning the failed task, and `task.status` stayed `RUNNING`.
+
+### Changed
+- `task.wait()` on a failed task now rejects with a `ConversionError`
+  (still a `ConversionToolsError`) whose `message` is the converter's
+  explanation, e.g. a plan limit with a link to the plans, falling back to the
+  code; the code is on `taskError`, the ID on `taskId`.
+- `getTask()` and `task.refresh()` return a failed task with
+  `status: 'ERROR'` instead of throwing.
+
+### Added
+- `task.message`: why the task failed, in words for the user (`null` when the
+  converter gave no explanation). `TaskStatusResponse.conversionResult` and the
+  `ConversionResult` type describe it.
+
 ## [2.3.1] - 2026-10-30
 
 ### Fixed

@@ -213,6 +213,7 @@ export class ConversionToolsClient {
         status: response.status,
         fileId: response.file_id,
         error: response.error,
+        message: response.conversionResult?.message || null,
         conversionProgress: response.conversionProgress,
         defaultPolling: {
           interval: this.config.pollingInterval,

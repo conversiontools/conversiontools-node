@@ -153,7 +153,7 @@ var HttpClient = class {
    * Make an HTTP request with retry logic
    */
   async request(options) {
-    const { method, path: path2, body, headers, raw, signal } = options;
+    const { method, path: path2, body, headers, raw, signal, allowErrorBody } = options;
     const controller = new AbortController();
     const timeoutId = setTimeout(
       () => controller.abort(),
@@ -204,7 +204,7 @@ var HttpClient = class {
             return response;
           }
           const data = await response.json();
-          if (data.error) {
+          if (!allowErrorBody && data.error) {
             throw new ConversionToolsError(
               data.error,
               "API_ERROR",
@@ -667,7 +667,8 @@ var TasksAPI = class {
   async getStatus(taskId) {
     validateTaskId(taskId);
     const response = await this.http.get(
-      `/tasks/${encodeURIComponent(taskId)}`
+      `/tasks/${encodeURIComponent(taskId)}`,
+      { allowErrorBody: true }
     );
     return response;
   }
@@ -765,6 +766,7 @@ var Task = class {
     this._status = options.status || "PENDING";
     this._fileId = options.fileId || null;
     this._error = options.error || null;
+    this._message = options.message || null;
     this._conversionProgress = options.conversionProgress || 0;
     this.tasksAPI = tasksAPI;
     this.filesAPI = filesAPI;
@@ -791,6 +793,14 @@ var Task = class {
    */
   get error() {
     return this._error;
+  }
+  /**
+   * Why the task failed, in words for the user, e.g. a plan limit with a link
+   * to the plans. `error` holds only the code. Null when the converter gave
+   * no explanation.
+   */
+  get message() {
+    return this._message;
   }
   /**
    * Get conversion progress (0-100)
@@ -855,7 +865,7 @@ var Task = class {
     this.updateFromResponse(finalStatus);
     if (this._status === "ERROR") {
       throw new ConversionError(
-        this._error || "Conversion failed",
+        this._message || this._error || "Conversion failed",
         this.id,
         this._error || void 0
       );
@@ -904,6 +914,7 @@ var Task = class {
     this._status = response.status;
     this._fileId = response.file_id;
     this._error = response.error;
+    this._message = response.conversionResult?.message || null;
     this._conversionProgress = response.conversionProgress;
   }
   /**
@@ -916,13 +927,14 @@ var Task = class {
       status: this._status,
       fileId: this._fileId,
       error: this._error,
+      message: this._message,
       conversionProgress: this._conversionProgress
     };
   }
 };
 
 // src/client.ts
-var VERSION = "2.3.1";
+var VERSION = "2.4.0";
 var ConversionToolsClient = class {
   constructor(config) {
     validateApiToken(config.apiToken);
@@ -1057,6 +1069,7 @@ var ConversionToolsClient = class {
         status: response.status,
         fileId: response.file_id,
         error: response.error,
+        message: response.conversionResult?.message || null,
         conversionProgress: response.conversionProgress,
         defaultPolling: {
           interval: this.config.pollingInterval,

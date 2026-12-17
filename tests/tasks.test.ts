@@ -119,7 +119,9 @@ describe('TasksAPI', () => {
       const result = await tasksAPI.getStatus('12345678901234567890123456789012');
       
       expect(result).toBeDefined();
-      expect(mockHttpClient.get).toHaveBeenCalledWith('/tasks/12345678901234567890123456789012');
+      expect(mockHttpClient.get).toHaveBeenCalledWith('/tasks/12345678901234567890123456789012', {
+        allowErrorBody: true,
+      });
     });
 
     it('should throw error for invalid task ID', async () => {
